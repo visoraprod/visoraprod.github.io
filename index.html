@@ -25,6 +25,9 @@ const SPORTS = [
   { slug: "volleyball", nom: "Volleyball", photos: 11, cadrage: "50%" },
   { slug: "autres",     nom: "Autres",     photos: 12, cadrage: "50%" }
 ];
+// Formulaire de contact : colle ici l'adresse donnée par Formspree, entre les guillemets.
+// Exemple : "https://formspree.io/f/abcdwxyz". Vide = le formulaire est masqué.
+const FORMSPREE = "https://formspree.io/f/xbgypaao";
 // Proportions des photos (largeur / hauteur), pour réserver leur place avant le chargement. Facultatif.
 const PROPORTIONS = {"autres": [0.666, 0.784, 0.666, 0.78, 1.499, 1.499, 0.696, 0.8, 0.666, 1.776, 1.776, 1.337],
   "basket": [0.721, 0.932, 1.079, 1.499, 1.135, 1.015, 0.946, 1.912, 1.049, 1.499],
@@ -153,6 +156,21 @@ dialog[open] { display: grid; grid-template-rows: 1fr auto; }
 .contact.trait::before { content: ""; display: block; width: 32vw; height: 3px; margin: 0 0 var(--section) calc(-1 * var(--marge)); background: var(--noir); }
 .contact h2 { font-size: clamp(3rem, 6.4vw, 7rem); text-wrap: balance; }
 .contact p { max-width: 32em; margin: var(--bloc) 0; font-size: 1.125rem; }
+.contact-corps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--colonne); align-items: start; }
+.contact-corps:has(form[hidden]) { grid-template-columns: 1fr; }
+form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--bloc) var(--photo); padding-top: var(--bloc); }
+form > * { grid-column: 1 / -1; min-width: 0; }
+form .demi { grid-column: auto; }
+form label { display: block; font-weight: 700; }
+form input, form select, form textarea { display: block; width: 100%; margin-top: .4rem; padding: .7rem 0; border: 0; border-bottom: 1px solid var(--noir); border-radius: 0; background: none; color: inherit; font: inherit; -webkit-appearance: none; appearance: none; }
+form select { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right center; }
+form textarea { min-height: 8rem; resize: vertical; }
+form :is(input, select, textarea):focus { outline: 0; border-color: var(--orange); box-shadow: 0 2px 0 var(--orange); }
+form button[disabled] { opacity: .5; cursor: default; }
+form .envoi { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.contact form .info, .contact .retour { margin: 0; font-size: 1rem; text-box: normal; }
+.contact .retour { font-weight: 700; }
+.piege { position: absolute; left: -9999px; }
 .contact .zone { max-width: none; margin-bottom: 0; }
 .contact .liens { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 
@@ -189,6 +207,7 @@ footer { display: grid; justify-items: center; gap: var(--bloc); padding: var(--
   .serie { display: block; }
   .serie h1 { position: static; writing-mode: initial; transform: none; height: auto; margin-bottom: var(--photo); justify-content: flex-start; font-size: 3.25rem; padding: 1rem; }
   .planche .nom { font-size: .8rem; left: .5rem; bottom: .4rem; }
+  .contact-corps { grid-template-columns: 1fr; }
   .service { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -303,9 +322,11 @@ footer { display: grid; justify-items: center; gap: var(--bloc); padding: var(--
 <main id="page-confidentialite" class="legal" hidden>
   <h1>Politique de confidentialité</h1>
   <h2>Données recueillies</h2>
-  <p>Ce site ne contient ni formulaire, ni compte, ni outil de mesure d'audience. Romain Carré reçoit uniquement les informations que vous lui envoyez par e-mail ou sur Instagram.</p>
+  <p>Ce site ne contient ni compte, ni outil de mesure d'audience. Romain Carré, responsable du traitement, reçoit les informations que vous lui envoyez par le formulaire de contact (nom, e-mail, type de projet et message), par e-mail ou sur Instagram.</p>
   <h2>Utilisation</h2>
-  <p>Ces informations servent à répondre à votre demande, à préparer un devis et à réaliser la prestation. Elles ne sont ni vendues, ni utilisées pour de la publicité.</p>
+  <p>Ces informations servent à répondre à votre demande, à préparer un devis et à réaliser la prestation. Elles ne sont ni vendues, ni utilisées pour de la publicité. Elles sont traitées parce que vous avez pris contact, pour préparer un éventuel contrat.</p>
+  <h2>Formulaire de contact</h2>
+  <p>Les messages du formulaire passent par Formspree, un service américain qui les transmet par e-mail à Romain Carré et en garde une copie. Si vous préférez l'éviter, écrivez directement à visora.prod@gmail.com.</p>
   <h2>Durée de conservation</h2>
   <p>Les demandes sans suite sont supprimées après 1 an. Les devis et factures sont conservés pendant la durée imposée par la loi.</p>
   <h2>Hébergement</h2>
@@ -323,12 +344,26 @@ footer { display: grid; justify-items: center; gap: var(--bloc); padding: var(--
 <!-- ==================== CONTACT ==================== -->
 <section id="contact" class="contact">
   <h2>Un projet qui vous tient à cœur&nbsp;?</h2>
+  <div class="contact-corps">
+  <div>
   <p>Une idée ? Un projet qui vous tient à cœur ? Dites-le-moi par message et je vous répondrai dans les plus brefs délais.</p>
   <div class="liens">
     <a class="pilule" href="mailto:visora.prod@gmail.com">visora.prod@gmail.com</a>
     <a class="pilule" href="https://www.instagram.com/visora.prod/">Instagram</a>
   </div>
   <p class="zone">Déplacements autour de Tours et dans toute la région Centre-Val de Loire</p>
+  </div>
+  <form id="formulaire" method="POST" hidden>
+    <div class="demi"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" required></div>
+    <div class="demi"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+    <div><label for="f-projet">Votre projet</label><select id="f-projet" name="projet"><option>Reportage de match</option><option>Focus joueur</option><option>Institutionnel</option><option>Autre</option></select></div>
+    <div><label for="f-message">Message</label><textarea id="f-message" name="message" placeholder="La date, le lieu, ce que vous imaginez…" required></textarea></div>
+    <input class="piege" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="hidden" name="_subject" value="Nouveau message depuis le site Visora Prod">
+    <div class="envoi"><button class="pilule" type="submit">Envoyer le message</button><p class="retour" id="retour" role="status"></p></div>
+    <p class="info">Vos informations servent uniquement à vous répondre. <a href="#confidentialite">En savoir plus</a></p>
+  </form>
+  </div>
 </section>
 
 <!-- ==================== PIED DE PAGE ==================== -->
@@ -493,6 +528,25 @@ $("plan-focus").innerHTML = T
   + joueur(8, 14) + joueur(19, 6) + joueur(32, 8, 1);
 $("plan-institutionnel").innerHTML = T + appareil(20, 21.5, 20, 8, .72, 16)
   + [0,1,2,3,4,5,6].map(i => joueur(11 + i * 3, 8)).join("") + [0,1,2,3,4,5].map(i => joueur(12.5 + i * 3, 11.2)).join("");
+
+/* ----- Formulaire de contact (Formspree) ----- */
+const formulaire = $("formulaire");
+if (FORMSPREE) { formulaire.action = FORMSPREE; formulaire.hidden = false; }
+formulaire.addEventListener("submit", async e => {
+  e.preventDefault();
+  const bouton = formulaire.querySelector("button"), retour = $("retour");
+  bouton.disabled = true;
+  retour.textContent = "Envoi en cours…";
+  try {
+    const rep = await fetch(FORMSPREE, { method: "POST", body: new FormData(formulaire), headers: { Accept: "application/json" } });
+    if (!rep.ok) throw new Error(rep.status);
+    formulaire.reset();
+    retour.textContent = "Message envoyé. Merci, je vous réponds vite.";
+  } catch {
+    retour.textContent = "Le message n'est pas parti. Réessayez ou écrivez à visora.prod@gmail.com.";
+  }
+  bouton.disabled = false;
+});
 
 /* ----- Navigation entre les pages ----- */
 const TITRES = { accueil: "Visora Prod, photo et vidéo de sport à Tours", portfolio: "Portfolio, Visora Prod", services: "Services, Visora Prod",
