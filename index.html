@@ -127,11 +127,29 @@ h1, h2, .geant { font-family: var(--titre); font-weight: 900; line-height: .9; l
 
 dialog { border: 0; padding: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--noir); color: var(--blanc); }
 dialog[open] { display: grid; grid-template-rows: 1fr auto; }
-.grande { position: relative; min-height: 0; margin: 1rem 1rem 0; }
-.grande img, .grande svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.grande { position: relative; min-height: 0; margin: 1.25rem 5.5rem 0; touch-action: pan-y pinch-zoom; }
+.grande img, .grande svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
 .grande svg { color: var(--orange); }
-.commandes { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding: 1rem; }
-.commandes div { display: flex; gap: .4rem; }
+.commandes { padding: 1rem; text-align: center; }
+/* Flèches sur les côtés, croix en haut à droite */
+.commandes button { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .55); color: var(--blanc); }
+.commandes button:active { background: var(--orange); color: var(--noir); }
+@media (hover: hover) { .commandes button:hover { background: var(--orange); color: var(--noir); } }
+.commandes button svg { width: 1.7rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+#prec, #suiv { top: 50%; margin-top: -1.5rem; }
+#prec { left: 1.25rem; }
+#suiv { right: 1.25rem; }
+#fermer { top: 1.25rem; right: 1.25rem; }
+@media (max-width: 760px) {
+  .grande { margin: 4.5rem 0 0; }
+  #prec { left: .5rem; }
+  #suiv, #fermer { right: .5rem; }
+  #fermer { top: .75rem; }
+}
+@media (max-height: 500px) {
+  .grande { margin: .5rem 5rem 0; }
+  .commandes { padding: .5rem; }
+}
 
 /* ----- Services ----- */
 .entete { padding: var(--section) var(--marge); }
@@ -240,7 +258,7 @@ footer { display: grid; justify-items: center; gap: var(--bloc); padding: var(--
     <div>
       <h2>Enchanté, moi c'est <span>Romain</span></h2>
       <p>Diplômé d'un bachelor en communication, je suis actuellement en Master&nbsp;2 d'audiovisuel à Tours.</p>
-      <p>Passionné par la photo et la vidéo, j'ai ouvert fin 2025 ma micro-entreprise dédiée à cet univers.</p>
+      <p>Passionné par le sport, la photo et la vidéo, j'ai ouvert fin 2025 ma micro-entreprise dédiée à cet univers.</p>
       <p>Je peux me déplacer aux alentours de Tours, et plus largement dans la région Centre.</p>
       <dl class="materiel">
         <div><dt>Boîtier</dt><dd>Canon EOS R8</dd></div>
@@ -346,7 +364,7 @@ footer { display: grid; justify-items: center; gap: var(--bloc); padding: var(--
   <h2>Un projet qui vous tient à cœur&nbsp;?</h2>
   <div class="contact-corps">
   <div>
-  <p>Une idée ? Un projet qui vous tient à cœur ? Dites-le-moi par message et je vous répondrai dans les plus brefs délais.</p>
+  <p>Une idée ? Un projet qui vous tient à cœur ? Envoyez-moi un message et je vous répondrai dans les plus brefs délais.</p>
   <div class="liens">
     <a class="pilule" href="mailto:visora.prod@gmail.com">visora.prod@gmail.com</a>
     <a class="pilule" href="https://www.instagram.com/visora.prod/">Instagram</a>
@@ -384,7 +402,7 @@ footer { display: grid; justify-items: center; gap: var(--bloc); padding: var(--
   <div class="grande" id="grande"></div>
   <div class="commandes">
     <span id="compteur" aria-live="polite"></span>
-    <div><button class="pilule" id="prec">Précédente</button><button class="pilule" id="suiv">Suivante</button><button class="pilule" id="fermer">Fermer</button></div>
+    <button id="prec" aria-label="Photo précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button id="suiv" aria-label="Photo suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><button id="fermer" aria-label="Fermer la photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   </div>
 </dialog>
 
@@ -511,6 +529,25 @@ $("prec").onclick = () => avancer(-1);
 $("suiv").onclick = () => avancer(1);
 $("fermer").onclick = () => $("visionneuse").close();
 $("visionneuse").addEventListener("keydown", e => { if (e.key === "ArrowLeft") avancer(-1); if (e.key === "ArrowRight") avancer(1); });
+
+// Balayage du doigt : la photo suit, puis on change si le geste est assez long
+let doigt = null;
+const grande = $("grande");
+const glisser = x => { if (grande.firstElementChild) grande.firstElementChild.style.transform = x ? `translateX(${x}px)` : ""; };
+grande.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse") return;
+  doigt = e.isPrimary && !(window.visualViewport?.scale > 1.05) ? { x: e.clientX, y: e.clientY } : null;
+  if (!doigt) glisser(0);
+});
+grande.addEventListener("pointermove", e => { if (doigt && e.isPrimary) glisser(e.clientX - doigt.x); });
+grande.addEventListener("pointerup", e => {
+  if (!doigt || !e.isPrimary) return;
+  const dx = e.clientX - doigt.x, dy = e.clientY - doigt.y;
+  doigt = null;
+  glisser(0);
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) avancer(dx < 0 ? 1 : -1);
+});
+grande.addEventListener("pointercancel", () => { doigt = null; glisser(0); });
 
 /* ----- Schémas des services ----- */
 const T = `<g class="v" fill="none" stroke="currentColor" stroke-width="2">${TERRAINS.handball[2]}</g>`;
